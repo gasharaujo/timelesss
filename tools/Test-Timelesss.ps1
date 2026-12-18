@@ -30,7 +30,7 @@ try {
 online-mode=false
 server-ip=127.0.0.1
 server-port=$($ports[$version])
-level-name=world
+level-name=world-$([Guid]::NewGuid().ToString("N"))
 level-type=minecraft:flat
 generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
 generate-structures=false
@@ -40,8 +40,24 @@ max-players=1
 "@ | Set-Content -LiteralPath (Join-Path $testPath 'server.properties') -Encoding ascii
         }
 
+        if (Test-Path -LiteralPath (Join-Path $testPath 'server.properties')) {
+            $propertiesPath = Join-Path $testPath 'server.properties'
+            $worldName = "world-$([Guid]::NewGuid().ToString('N'))"
+            (Get-Content -LiteralPath $propertiesPath -Raw) -replace '(?m)^level-name=.*$', "level-name=$worldName" |
+                Set-Content -LiteralPath $propertiesPath -Encoding ascii
+        }
         if ($WithIntegrations) {
             # Use the installed optional API; no dependency is added to release JARs.
+            if ($version -ne '20.1') {
+                $integrationMods = Join-Path $instancePath 'mods'
+                if ($version -eq '26.3') { $integrationMods = Join-Path $InstancesRoot 'LostLabs\mods' }
+                $testMods = Join-Path $testPath 'mods'
+                New-Item -ItemType Directory -Force -Path $testMods | Out-Null
+                Get-ChildItem -LiteralPath $integrationMods -File | Where-Object {
+                    $_.Name -match '^curios-neoforge-.*\.jar$' -or
+                    ($version -eq '26.3' -and $_.Name -match '^(bibliomania|mowlib|storageslabs)-.*\.jar$')
+                } | Copy-Item -Destination $testMods -Force
+            }
             $mekanism = Get-ChildItem -LiteralPath (Join-Path $instancePath 'mods') -Filter 'Mekanism-*.jar' | Select-Object -First 1
             if ($mekanism -and $version -eq '20.1' -and $mekanism.Name -eq 'Mekanism-1.20.1-10.4.16.80.jar') {
                 Copy-Item -LiteralPath $mekanism.FullName -Destination (Join-Path $projectPath 'test-mods\Mekanism-1.20.1-10.4.16.80.jar') -Force
@@ -73,9 +89,9 @@ max-players=1
             & .\gradlew.bat @gradleArgs *> $logPath
             if ($LASTEXITCODE -ne 0) { throw "Gradle falhou: $logPath" }
         } finally { Pop-Location }
-        if (-not (Select-String -LiteralPath $logPath -Pattern 'TIMELESSS_SELFTEST_PASSED' -Quiet)) {
+        if ((Select-String -LiteralPath $logPath -Pattern 'TIMELESSS_SELFTEST_FAILED' -Quiet) -or -not (Select-String -LiteralPath $logPath -Pattern 'TIMELESSS_SELFTEST_PASSED' -Quiet)) {
             throw "Teste falhou: $logPath"
         }
-        Select-String -LiteralPath $logPath -Pattern 'TIMELESSS_SELFTEST_PASSED|TIMELESSS_MULTI_SELFTEST_PASSED|TIMELESSS_ADVANCEMENTS_SELFTEST_PASSED|CONFIGURED_MODEL_TEST_PASSED' | ForEach-Object { "$version`: $($_.Line)" }
+        Select-String -LiteralPath $logPath -Pattern 'TIMELESSS_SELFTEST_PASSED|TIMELESSS_MULTI_SELFTEST_PASSED|TIMELESSS_ADVANCEMENTS_SELFTEST_PASSED|CONFIGURED_MODEL_TEST_PASSED|TIMELESSS_CURIOS_SELFTEST_PASSED|TIMELESSS_BIBLIOMANIA_SELFTEST_PASSED' | ForEach-Object { "$version`: $($_.Line)" }
     }
 } finally { $env:JAVA_HOME = $previousJava }

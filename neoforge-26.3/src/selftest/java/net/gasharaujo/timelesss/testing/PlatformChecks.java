@@ -13,7 +13,7 @@ public final class PlatformChecks {
     @net.neoforged.bus.api.SubscribeEvent
     public static void started(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
         if(!Boolean.getBoolean("timelesss.selftest")) return;
-        try { RuntimeSelfTest.run(event.getServer().overworld()); }
+        try { RuntimeSelfTest.run(event.getServer().overworld()); IntegrationChecks.run(event.getServer().overworld()); }
         catch(Throwable error) { error.printStackTrace();System.out.println("TIMELESSS_SELFTEST_FAILED"); }
         finally { event.getServer().halt(false); }
     }
