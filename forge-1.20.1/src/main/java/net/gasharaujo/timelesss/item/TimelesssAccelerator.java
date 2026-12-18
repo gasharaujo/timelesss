@@ -62,6 +62,7 @@ public final class TimelesssAccelerator {
             return true;
         }
 
+        if (BibliomaniaAcceleration.accelerate(blockEntity, (ServerLevel) level, ticks)) return true;
         boolean accelerated = false;
         BlockState initialState = level.getBlockState(pos);
         if (blockEntity != null && initialState.getBlock() instanceof EntityBlock entityBlock) {
@@ -102,6 +103,7 @@ public final class TimelesssAccelerator {
             return true;
         }
 
+        if (BibliomaniaAcceleration.accelerate(blockEntity, (ServerLevel) level, ticks)) return true;
         boolean accelerated = false;
         BlockState initialState = level.getBlockState(pos);
         if (blockEntity != null && initialState.getBlock() instanceof EntityBlock entityBlock) {

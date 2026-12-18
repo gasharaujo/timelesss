@@ -1,6 +1,6 @@
 # Just Gash Timelesss
 
-Mod de Gasharaujo, versão **2.5.1**, para quatro versões do Minecraft:
+Mod de Gasharaujo, versão **2.5.2**, para quatro versões do Minecraft:
 
 - `neoforge-26.3`: Minecraft 26.3 + NeoForge
 - `neoforge-26.1.2`: Minecraft 26.1.2 + NeoForge
@@ -31,6 +31,10 @@ Veja os padrões, exemplos e instruções em [Configuração 2.5](docs/CONFIG-2.
 
 Os atalhos localizam o item nesta ordem: Curio, mão principal, mão secundária,
 hotbar e restante do inventário.
+
+Com Bibliomania instalado, o Timelesss acelera os livros com operações
+temporizadas, inclusive dentro de estantes. As regras de produção, insumos,
+limites e armazenamento continuam sendo executadas pelo Bibliomania.
 
 ## Rede temporal
 
@@ -77,8 +81,8 @@ lingote de netherita.
 As integrações são opcionais. Os JARs exigem apenas o Minecraft e o loader
 da versão correspondente.
 
-Execute `criar-jars.bat` para compilar os quatro JARs. A pasta `builds/2.5.1`
-contém um `timelesss-2.5.1.jar` por versão do Minecraft. O ZIP agrupa os
+Execute `criar-jars.bat` para compilar os quatro JARs. A pasta `builds/2.5.2`
+contém um JAR `timelesss-<loader>-<minecraft>-2.5.2.jar` por versão do Minecraft. O ZIP agrupa os
 quatro JARs com a mesma estrutura de pastas.
 
 Os testes sem interface podem ser repetidos com `tools/Test-Timelesss.ps1`.

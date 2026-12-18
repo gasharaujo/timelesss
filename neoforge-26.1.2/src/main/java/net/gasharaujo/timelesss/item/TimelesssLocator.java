@@ -2,11 +2,11 @@ package net.gasharaujo.timelesss.item;
 
 import java.lang.reflect.Method;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.gasharaujo.timelesss.TimelesssMod;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public final class TimelesssLocator {
@@ -76,8 +76,8 @@ public final class TimelesssLocator {
             }
 
             Class<?> handlerClass = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
-            Method findFirst = handlerClass.getMethod("findFirstCurio", Item.class);
-            Object slotResult = unwrap(findFirst.invoke(handler, TimelesssMod.TIMELESSS.get()));
+            Method findFirst = handlerClass.getMethod("findFirstCurio", Predicate.class);
+            Object slotResult = unwrap(findFirst.invoke(handler, (Predicate<ItemStack>) stack -> stack.is(TimelesssMod.TIMELESSS.get())));
             if (slotResult == null) {
                 return ItemStack.EMPTY;
             }
